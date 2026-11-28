@@ -46,22 +46,10 @@ jobs:
         env:
           MYGO_UPDATER_PRIVATE_KEY: ${{ secrets.MYGO_UPDATER_PRIVATE_KEY }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: pnpm run desktop:package
+        run: go tool mygo build -platform linux/amd64,windows/amd64,darwin/arm64 -upload
+      # MyGo 将附件上传到草稿，三个平台上传成功后再公开版本。
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v3
-        with:
-          name: ${{ env.version }}
-          body_path: UPDATE.md
-          tag_name: ${{ env.version }}
-          append_body: false
-          token: ${{ secrets.GITHUB_TOKEN }}
-          files: |
-            ./build/**/*.deb
-            ./build/**/*.rpm
-            ./build/**/*.dmg
-            ./build/**/*-setup-*.exe
-            ./build/**/*.tar.gz
-            ./build/**/update-*.json
-            ./build/**/install.sh
-            ./build/**/install.ps1
-            ./build/**/SHA256SUMS
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ env.version }}
+        run: gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false
