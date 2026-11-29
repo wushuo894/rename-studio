@@ -1,7 +1,7 @@
 import {ChevronDown, ChevronUp} from '@lucide/vue'
 import {createApp} from 'vue'
 import {createVuetify} from 'vuetify'
-import {VApp, VBtn, VDialog, VMenu, VNumberInput, VSelect, VSnackbar, VTextField, VTooltip,} from 'vuetify/components'
+import {VApp, VBtn, VDialog, VMenu, VNumberInput, VSelect, VSnackbar, VTextField, VTooltip} from 'vuetify/components'
 import {Ripple} from 'vuetify/directives'
 import 'vuetify/styles'
 import App from './App.vue'
@@ -17,9 +17,22 @@ const vuetify = createVuetify({
     // 数字步进按钮使用项目内置的 Lucide 图标，无需加载图标字体。
     icons: {aliases: {collapse: ChevronUp, expand: ChevronDown}},
     theme: {
-        defaultTheme: 'renameDark',
+        defaultTheme: 'system',
         themes: {
-            renameDark: {
+            light: {
+                dark: false,
+                colors: {
+                    background: '#eef2f7',
+                    surface: '#ffffff',
+                    'surface-variant': '#e4eaf2',
+                    primary: '#245ba3',
+                    secondary: '#4d5f75',
+                    error: '#a42b40',
+                    warning: '#815408',
+                    success: '#236f53',
+                },
+            },
+            dark: {
                 dark: true,
                 colors: {
                     background: '#11151b',

@@ -8,6 +8,7 @@ import {indentWithTab} from '@codemirror/commands'
 import {autocompletion, startCompletion} from '@codemirror/autocomplete'
 import {javascript, localCompletionSource} from '@codemirror/lang-javascript'
 import {oneDark} from '@codemirror/theme-one-dark'
+import {useTheme} from 'vuetify'
 import {scriptCompletionSource, standardCompletionSource} from '../utils/scriptCompletions.js'
 
 const props = defineProps({
@@ -17,6 +18,8 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue'])
 const host = ref(null)
 const readOnly = new Compartment()
+const appearance = new Compartment()
+const {current: theme} = useTheme()
 let editor = null
 
 /** 持久化期间禁止修改文档，同时保留选区、撤销历史与滚动位置。 */
@@ -38,7 +41,8 @@ onMounted(() => {
     state: EditorState.create({
       doc: props.modelValue,
       extensions: [
-        basicSetup, javascript(), oneDark, EditorView.lineWrapping,
+        basicSetup, javascript(), EditorView.lineWrapping,
+        appearance.of(theme.value.dark ? oneDark : []),
         keymap.of([indentWithTab]),
         readOnly.of(readOnlyExtensions(props.disabled)),
         autocompletion({
@@ -49,19 +53,19 @@ onMounted(() => {
           'aria-label': '自定义 JavaScript 编辑器', spellcheck: 'false', autocapitalize: 'off',
         }),
         EditorView.theme({
-          '&': {backgroundColor: '#10161e', fontSize: '12px'},
+          '&': {backgroundColor: 'var(--code-surface)', color: 'var(--ink)', fontSize: '12px'},
           '&.cm-focused': {outline: 'none'},
           '.cm-scroller': {fontFamily: '"SFMono-Regular", Consolas, monospace', lineHeight: '1.75', overflow: 'auto'},
-          '.cm-content': {padding: '12px 0', minHeight: '240px', caretColor: '#c4dcff'},
+          '.cm-content': {padding: '12px 0', minHeight: '240px', caretColor: 'var(--ink)'},
           '.cm-line': {padding: '0 14px 0 9px'},
-          '.cm-gutters': {backgroundColor: '#10161e', color: '#4b607c', borderRight: '1px solid #ffffff08'},
-          '.cm-activeLine, .cm-activeLineGutter': {backgroundColor: '#85b7ff07'},
-          '.cm-tooltip': {backgroundColor: '#1b2532', color: '#dce8fa', border: '1px solid #ffffff1a', borderRadius: '7px'},
+          '.cm-gutters': {backgroundColor: 'var(--code-surface)', color: 'var(--subtle)', borderRight: '1px solid var(--line)'},
+          '.cm-activeLine, .cm-activeLineGutter': {backgroundColor: 'rgba(var(--accent-rgb), .06)'},
+          '.cm-tooltip': {backgroundColor: 'var(--raised)', color: 'var(--ink)', border: '1px solid var(--line-strong)', borderRadius: '7px'},
           '.cm-tooltip-autocomplete > ul': {fontFamily: 'inherit', fontSize: '12px'},
-          '.cm-tooltip-autocomplete > ul > li[aria-selected]': {backgroundColor: '#2b4566', color: '#e1eeff'},
-          '.cm-completionDetail': {color: '#9bafca', fontStyle: 'normal', fontSize: '11px', marginLeft: '12px'},
+          '.cm-tooltip-autocomplete > ul > li[aria-selected]': {backgroundColor: 'var(--selection)', color: 'var(--ink)'},
+          '.cm-completionDetail': {color: 'var(--label)', fontStyle: 'normal', fontSize: '11px', marginLeft: '12px'},
           '.cm-completionInfo': {fontFamily: 'sans-serif', fontSize: '12px', lineHeight: '1.6', padding: '9px 12px'},
-        }, {dark: true}),
+        }),
         EditorView.updateListener.of((update) => {
           if (update.docChanged) emit('update:modelValue', update.state.doc.toString())
         }),
@@ -77,6 +81,10 @@ watch(() => props.modelValue, (value) => {
 })
 watch(() => props.disabled, (disabled) => {
   editor?.dispatch({effects: readOnly.reconfigure(readOnlyExtensions(disabled))})
+})
+// 仅更新高亮扩展，切换主题时保留草稿、光标与撤销历史。
+watch(() => theme.value.dark, (dark) => {
+  editor?.dispatch({effects: appearance.reconfigure(dark ? oneDark : [])})
 })
 onBeforeUnmount(() => {
   editor?.destroy()

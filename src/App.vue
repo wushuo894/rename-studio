@@ -21,6 +21,7 @@ import FindReplacePanel from './components/FindReplacePanel.vue'
 import InsertPanel from './components/InsertPanel.vue'
 import AutoNumberPanel from './components/AutoNumberPanel.vue'
 import CustomScriptPanel from './components/CustomScriptPanel.vue'
+import ThemePicker from './components/ThemePicker.vue'
 import {
   checkDesktopUpdate,
   desktopPlatform,
@@ -507,6 +508,7 @@ onBeforeUnmount(() => removeDropListener?.())
           <span>批量重命名工作区</span>
         </div>
         <div class="topbar-actions">
+          <ThemePicker/>
           <v-tooltip v-if="desktop" text="检查桌面端更新">
             <template #activator="{ props }">
               <v-btn v-bind="props" class="quiet-action" icon variant="text" size="small" aria-label="检查桌面端更新"

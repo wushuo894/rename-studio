@@ -2,7 +2,7 @@
 
 Rename Studio 是一个支持 macOS、Linux 和 Windows 的本地批量重命名工具。界面使用 Vue 3 与 Vuetify，JavaScript 负责计算新文件名和实时预览，MyGo 和 Go 负责桌面窗口、文件导入和磁盘操作。
 
-界面采用深色工作区：顶部导入文件与撤销操作，中间配置规则并实时预览，下方文件列表独立滚动，底部显示待执行数量和重命名按钮。只有 macOS 使用沉浸式标题栏，保留原生窗口按钮和拖动区域；Linux、Windows 使用系统原生窗口。项目规划见 [PROJECT_PLAN.md](docs/PROJECT_PLAN.md)，开发规范见 [AGENTS.md](AGENTS.md)。
+工作区默认跟随系统主题。单击右上角主题按钮可在跟随系统、浅色和深色之间循环切换，应用会记住选择。顶部提供导入与撤销操作，中间配置规则并实时预览，下方文件列表独立滚动，底部显示待执行数量和重命名按钮。macOS 的沉浸式标题栏保留原生窗口按钮和拖动区域。Linux 和 Windows 使用系统原生窗口。项目规划见 [PROJECT_PLAN.md](docs/PROJECT_PLAN.md)，开发规范见 [AGENTS.md](AGENTS.md)。
 
 ## 使用 Homebrew 安装
 

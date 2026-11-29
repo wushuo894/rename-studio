@@ -76,7 +76,8 @@ func main() {
 	mygo.App.WhenReady(func() {
 		opts := mygo.WindowOptions{
 			Title: "Rename Studio", URL: "/", Width: 1080, Height: 760,
-			MinWidth: 720, MinHeight: 580, BackgroundColor: "#11151b",
+			// 页面绘制前先使用与系统外观匹配的窗口底色。
+			MinWidth: 720, MinHeight: 580, BackgroundColor: "light-dark(#eef2f7, #11151b)",
 		}
 		// 仅 macOS 将页面延伸到标题栏，保留原生红黄绿按钮；其他平台使用系统装饰。
 		if runtime.GOOS == "darwin" {
