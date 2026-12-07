@@ -28,17 +28,6 @@ func (d *Desktop) Import(ctx context.Context) ([]fileItem, error) {
 	return d.session.importPaths(paths, false)
 }
 
-// ShowMessage 通过调用者的窗口展示原生消息框。
-func (d *Desktop) ShowMessage(ctx context.Context, message, kind string) error {
-	icon := map[string]mygo.MessageType{
-		"info": mygo.MessageInfo, "warning": mygo.MessageWarning, "error": mygo.MessageError,
-	}[kind]
-	_, err := mygo.Dialog.Message(mygo.MessageOptions{
-		Parent: mygo.CallerWindow(ctx), Title: "Rename Studio", Message: message, Type: icon, Buttons: []string{"确定"},
-	})
-	return err
-}
-
 // Rename 提交完整批次，由 Go 在同一个会话锁下复核、执行并记录撤销信息。
 func (d *Desktop) Rename(items []renameRequest) renameBatch {
 	batch, err := d.session.rename(items, false)

@@ -35,11 +35,6 @@ export function listenForImportedFiles(handler, onError) {
   }
 }
 
-/** 通过原生对话框显示结果或错误。 */
-export function showMessage(message, kind = 'info') {
-  return window.mygo.call('Desktop.ShowMessage', message, kind)
-}
-
 /** 只提交由 Go 签发的文件 ID 和待验证的新文件名。 */
 export function executeRenamePlan(items) {
   return window.mygo.call('Desktop.Rename', items.map(({id, newName}) => ({id, newName})))

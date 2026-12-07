@@ -32,7 +32,6 @@ import {
   readScriptPresets,
   readImageInfo,
   saveScriptPresets as writeScriptPresets,
-  showMessage,
   undoRenamePlan,
 } from './services/fileSystem.js'
 import {applyAutoNumber, applyFindReplace, applyInsert, validateFileName} from './utils/renameRules.js'
@@ -87,7 +86,9 @@ const fileOperationBusy = ref(false)
 const pendingRename = ref(null)
 const renameConfirmationCount = ref(0)
 const renameCancelButton = ref(null)
-const busy = computed(() => fileOperationBusy.value || pendingRename.value !== null)
+const operationResult = reactive({open: false, title: '', message: ''})
+const resultConfirmButton = ref(null)
+const busy = computed(() => fileOperationBusy.value || pendingRename.value !== null || operationResult.open)
 const previewing = ref(false)
 const imageInfoCache = new Map()
 const sortMode = ref('nameAsc')
@@ -414,6 +415,11 @@ watchEffect(() => {
   if (pendingRename.value) renameCancelButton.value?.$el.focus({preventScroll: true})
 }, {flush: 'post'})
 
+/** 用工作区内的弹窗显示操作结果，关闭时保留内容供淡出过渡使用。 */
+function showOperationResult(title, message) {
+  Object.assign(operationResult, {open: true, title, message})
+}
+
 /** 提交刚刚确认的批次，Go 在写盘前复核文件状态。 */
 async function runRename() {
   const items = pendingRename.value
@@ -437,13 +443,13 @@ async function runRename() {
     })
     if (batch.error) {
       const overwritten = batch.overwritten ? `\n已有 ${batch.overwritten} 个同名文件被覆盖，无法恢复。` : ''
-      await showMessage(`重命名失败：${batch.error}${overwritten}`, 'error')
+      showOperationResult('重命名失败', `${batch.error}${overwritten}`)
       return
     }
-    const overwritten = batch.overwritten ? `覆盖了 ${batch.overwritten} 个同名文件，本批次无法撤销。` : ''
-    await showMessage(`成功重命名 ${changes.length} 个文件。${overwritten}`)
+    const overwritten = batch.overwritten ? `\n覆盖了 ${batch.overwritten} 个同名文件，本批次无法撤销。` : ''
+    showOperationResult('重命名完成', `成功重命名 ${changes.length} 个文件。${overwritten}`)
   } catch (error) {
-    await showMessage(`重命名失败：${error.message}`, 'error')
+    showOperationResult('重命名失败', error.message)
   } finally {
     fileOperationBusy.value = false
   }
@@ -465,7 +471,7 @@ async function undoLastRename() {
     lastPlan.value = null
     notify('已撤销最近一次重命名', 'success')
   } catch (error) {
-    await showMessage(`撤销失败：${error.message}`, 'error')
+    showOperationResult('撤销失败', error.message)
   } finally {
     fileOperationBusy.value = false
   }
@@ -678,6 +684,17 @@ onBeforeUnmount(() => removeDropListener?.())
       </section>
 
     </main>
+    <v-dialog v-model="operationResult.open" :max-width="420" transition="fade-transition"
+              aria-labelledby="operation-result-title" aria-describedby="operation-result-message"
+              @after-enter="resultConfirmButton?.$el.focus({preventScroll: true})">
+      <section class="app-dialog">
+        <h2 id="operation-result-title">{{ operationResult.title }}</h2>
+        <p id="operation-result-message" class="operation-result-message">{{ operationResult.message }}</p>
+        <div class="app-dialog-actions">
+          <v-btn ref="resultConfirmButton" color="primary" variant="flat" @click="operationResult.open = false">确定</v-btn>
+        </div>
+      </section>
+    </v-dialog>
     <v-snackbar v-model="snackbar.show" :color="snackbar.color" timeout="3000">{{ snackbar.text }}</v-snackbar>
   </v-app>
 </template>

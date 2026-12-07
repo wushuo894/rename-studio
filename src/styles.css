@@ -158,6 +158,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .app-dialog h2 { font-size: 18px; font-weight: 650; letter-spacing: -.3px; }
 .app-dialog-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; padding-top: 2px; }
 .app-dialog-actions .v-btn { font-size: 12px; }
+.operation-result-message { white-space: pre-wrap; overflow-wrap: anywhere; }
 .rename-overwrite-warning {
   display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; padding: 10px 12px;
   border: 1px solid var(--warning-border); border-radius: 8px; background: var(--warning-surface); color: var(--warning-text);
